@@ -1,0 +1,28 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports:
+      - '15672:15672'
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+  api:
+    build: ./service-a
+    ports:
+      - '8000:8000'
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+  worker:
+    build: ./service-b
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+volumes:
+  rabbit-data:
